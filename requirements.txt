@@ -1,0 +1,7 @@
+# Testado com Python 3.11 e PyTorch 2.x com CUDA (instale o PyTorch conforme a sua GPU).
+mmengine==0.10.7
+mmcv==2.1.0
+mmdet==3.3.0
+pycocotools
+numpy
+pillow
