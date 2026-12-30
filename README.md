@@ -8,7 +8,7 @@ Detecção de massas na VinDr-Mammo com três modelos sobre o MMDetection 3.3.0:
 | OA-MIL | `configs/oamil.py` | Liu et al., ECCV 2022; parâmetros padrão do código |
 | KL-Loss | `configs/klloss.py` | He et al., CVPR 2019; soft-NMS e votação por variância na inferência |
 
-O código do OA-MIL e do KL-Loss (pasta `noisy_od/`) foi extraído do repositório `vcnc_mil` e funciona como
+O código do OA-MIL e do KL-Loss (pasta `noisy_od/`)  funciona como
 plugin do MMDetection instalado pelo `pip`: não é preciso uma cópia modificada do MMDetection.
 
 ## Instalação
@@ -20,12 +20,10 @@ pip install -U openmim && mim install "mmengine==0.10.7" "mmcv==2.1.0" "mmdet==3
 pip install pycocotools pillow
 ```
 
-No zeus, o ambiente `mmlab-bw311` já tem tudo: `conda activate mmlab-bw311`.
 
 ## Dados
 
-A base deve estar em formato YOLO, com `images/{train,val,calibration,test}` e `labels/{...}`
-(no zeus: `/home/pesquisador/pesquisa/datasets/vindr-mammo-png_v2-mass`). Converta para COCO uma vez:
+A base deve estar em formato YOLO, com `images/{train,val,calibration,test}` e `labels/{...}`. Converta para COCO uma vez:
 
 ```bash
 python tools/yolo2coco.py --data-root /caminho/vindr-mammo-png_v2-mass --out data/annotations
@@ -44,7 +42,7 @@ python tools/train.py configs/klloss.py      --data-root $D --ann-dir data/annot
 Ao terminar, o `train.py` avalia no teste o melhor checkpoint e grava em `<work_dir>/test/`:
 `metrics.json` (métricas COCO e TP/FP/FN por lesão) e `pred.bbox.json` (detecções).
 Para reavaliar um checkpoint: `python tools/test.py configs/oamil.py work_dirs/oamil --data-root $D --ann-dir data/annotations`.
-Cada treino leva cerca de 15 minutos em uma RTX 5090. Outras opções: `--seed N` e `--cfg-options chave=valor`.
+Outras opções: `--seed N` e `--cfg-options chave=valor`.
 
 ## Protocolo
 
@@ -66,8 +64,4 @@ Cada treino leva cerca de 15 minutos em uma RTX 5090. Outras opções: `--seed N
   que de fato foi usado (0.01), e mudá-la passa a ter efeito.
 - **Uma classe só.** `num_classes=1` nos três modelos. Para outra base, ajuste `num_classes` e `metainfo.classes`.
 
-## Diferenças em relação ao `vcnc_mil`
 
-Ficaram de fora o VCNC, as funções de extração de logits/features usadas por ele, as variantes `Shared4Conv1FC`
-e as configurações de VOC/COCO. As classes foram renomeadas (`OAMILRoIHead`, `OAMILShared2FCBBoxHead`, `KLRoIHead`,
-`KLShared2FCBBoxHead`, `SetHeadEpochHook`). A lógica de treino e de inferência não mudou; ver `VALIDACAO.md`.
